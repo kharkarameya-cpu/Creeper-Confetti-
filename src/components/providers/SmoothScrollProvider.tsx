@@ -26,6 +26,15 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
       ignoreMobileResize: true,
     });
 
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+    const isDev = process.env.NODE_ENV === "development";
+
+    if (prefersReducedMotion || connection?.saveData || lowCpu || isDev) {
+      return;
+    }
+
     // Initialize Lenis with optimised settings
     const lenis = new Lenis({
       duration: 0.8,
@@ -38,19 +47,57 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
     lenisRef.current = lenis;
 
     // Sync Lenis scroll with GSAP ScrollTrigger
-    lenis.on("scroll", ScrollTrigger.update);
+    const handleScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", handleScroll);
 
     // Use native RAF for Lenis instead of GSAP ticker to avoid timing desync
+    let rafId = 0;
+    let isActive = true;
+    let lastTime = 0;
+    const frameInterval = 1000 / 45;
     const raf = (time: number) => {
+      if (!isActive) return;
+      if (time - lastTime < frameInterval) {
+        rafId = requestAnimationFrame(raf);
+        return;
+      }
+      lastTime = time;
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     };
-    requestAnimationFrame(raf);
+
+    const startRaf = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(raf);
+    };
+
+    const stopRaf = () => {
+      if (!rafId) return;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        isActive = false;
+        stopRaf();
+      } else {
+        isActive = true;
+        startRaf();
+      }
+    };
+
+    startRaf();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     // Disable GSAP lag smoothing for better Lenis integration
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      isActive = false;
+      stopRaf();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      lenis.off("scroll", handleScroll);
       lenis.destroy();
     };
   }, []);

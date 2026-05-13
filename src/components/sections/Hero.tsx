@@ -57,10 +57,17 @@ export default function Hero({ theme }: HeroProps) {
     // Disable image smoothing so the upscale stays sharp/grainy
     ctx.imageSmoothingEnabled = false;
 
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+    const isDev = process.env.NODE_ENV === "development";
+    const shouldAnimate = !(prefersReducedMotion || connection?.saveData || lowCpu || isDev);
+
     let rafId = 0;
     let frameCounter = 0;
     let ro: ResizeObserver | null = null;
     let isVisible = true;
+    let io: IntersectionObserver | null = null;
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
@@ -74,18 +81,8 @@ export default function Hero({ theme }: HeroProps) {
       canvas.style.height = `${Math.floor(rect.height)}px`;
     };
 
-    // Pause grain animation when the hero section is off-screen
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0 }
-    );
-    io.observe(section);
-
     const tick = () => {
       rafId = requestAnimationFrame(tick);
-      if (!isVisible) return;
       frameCounter += 1;
       if (frameCounter % GRAIN_FRAME_INTERVAL !== 0) return;
 
@@ -95,19 +92,62 @@ export default function Hero({ theme }: HeroProps) {
       paintWarmGrain(ctx, cw, ch);
     };
 
+    const startRaf = () => {
+      if (rafId || !shouldAnimate) return;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopRaf = () => {
+      if (!rafId) return;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const handleVisibilityChange = () => {
+      if (!shouldAnimate) return;
+      if (document.hidden) {
+        stopRaf();
+      } else if (isVisible) {
+        startRaf();
+      }
+    };
+
+    // Pause grain animation when the hero section is off-screen
+    io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (!shouldAnimate) return;
+        if (isVisible) {
+          startRaf();
+        } else {
+          stopRaf();
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(section);
+
     resize();
+    paintWarmGrain(ctx, canvas.width, canvas.height);
     ro = new ResizeObserver(() => {
       resize();
+      if (!shouldAnimate) {
+        paintWarmGrain(ctx, canvas.width, canvas.height);
+      }
     });
     ro.observe(section);
     window.addEventListener("resize", resize);
 
-    rafId = requestAnimationFrame(tick);
+    if (shouldAnimate) {
+      startRaf();
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopRaf();
       ro?.disconnect();
-      io.disconnect();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("resize", resize);
     };
   }, []);
