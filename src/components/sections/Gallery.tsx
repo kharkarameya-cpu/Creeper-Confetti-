@@ -116,6 +116,7 @@ export default function Gallery() {
                   src={galleryPhotoUrl(item.id)}
                   alt={item.caption}
                   fill
+                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />

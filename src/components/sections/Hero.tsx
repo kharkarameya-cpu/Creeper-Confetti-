@@ -7,8 +7,17 @@ import { splitTextIntoWords } from "@/lib/utils";
 const HEADLINE_LINES = ["Students'", "Council", "2026 — 27"];
 const SUBLINE = "Empowering Student Voice · Building Tomorrow's Leaders";
 
-/** Redraw noise every Nth animation frame (2–3 feels like film, not strobe-digital). */
-const GRAIN_FRAME_INTERVAL = 3;
+/**
+ * Redraw noise every Nth animation frame.
+ * Higher = less repaints = better perf. 3-4 still reads as film grain.
+ */
+const GRAIN_FRAME_INTERVAL = 4;
+
+/**
+ * Down-scale factor for the grain canvas.
+ * Rendering at 1/4 resolution is visually identical for noise but ~16× cheaper.
+ */
+const GRAIN_SCALE = 0.25;
 
 interface HeroProps {
   theme: "1" | "2" | "3";
@@ -42,26 +51,41 @@ export default function Hero({ theme }: HeroProps) {
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
 
-    const ctx = canvas.getContext("2d", { alpha: true });
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
+
+    // Disable image smoothing so the upscale stays sharp/grainy
+    ctx.imageSmoothingEnabled = false;
 
     let rafId = 0;
     let frameCounter = 0;
     let ro: ResizeObserver | null = null;
+    let isVisible = true;
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      const w = Math.max(1, Math.floor(rect.width));
-      const h = Math.max(1, Math.floor(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
+      // Render at a fraction of actual size — visually identical for noise
+      const w = Math.max(1, Math.floor(rect.width * GRAIN_SCALE));
+      const h = Math.max(1, Math.floor(rect.height * GRAIN_SCALE));
+      canvas.width = w;
+      canvas.height = h;
+      // CSS stretches the tiny canvas to fill the section
+      canvas.style.width = `${Math.floor(rect.width)}px`;
+      canvas.style.height = `${Math.floor(rect.height)}px`;
     };
+
+    // Pause grain animation when the hero section is off-screen
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    io.observe(section);
 
     const tick = () => {
       rafId = requestAnimationFrame(tick);
+      if (!isVisible) return;
       frameCounter += 1;
       if (frameCounter % GRAIN_FRAME_INTERVAL !== 0) return;
 
@@ -83,6 +107,7 @@ export default function Hero({ theme }: HeroProps) {
     return () => {
       cancelAnimationFrame(rafId);
       ro?.disconnect();
+      io.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -166,7 +191,7 @@ export default function Hero({ theme }: HeroProps) {
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full pointer-events-none z-0"
-        style={{ opacity: 0.3 }}
+        style={{ opacity: 0.3, imageRendering: "pixelated" }}
         aria-hidden
       />
 

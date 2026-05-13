@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Menu } from "lucide-react";
 import { NAV_LINKS } from "@/lib/data";
 
 export default function Navbar() {
   const [isHovered, setIsHovered] = useState(false);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setIsHovered(false);
 
@@ -15,7 +15,7 @@ export default function Navbar() {
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
-  };
+  }, []);
 
   return (
     <>
@@ -31,12 +31,11 @@ export default function Navbar() {
           width: isHovered ? "clamp(500px, 60vw, 720px)" : "200px",
           borderRadius: isHovered ? "20px" : "9999px",
           padding: isHovered ? "20px 32px" : "10px 20px",
-          transition: "all 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: "width 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
           boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
         }}
       >
         <div className="flex items-center justify-between w-full relative">
-          
           {/* Logo Group */}
           <div className="flex flex-col shrink-0">
             <span
@@ -65,15 +64,15 @@ export default function Navbar() {
             </span>
           </div>
 
-          {/* Links (Expanded state) */}
+          {/* Links (Expanded state) — absolute so they don't reflow on width change */}
           <div
             className="flex items-center absolute left-1/2 -translate-x-1/2"
             style={{
               gap: "2rem",
               opacity: isHovered ? 1 : 0,
               pointerEvents: isHovered ? "auto" : "none",
-              transition: isHovered 
-                ? "opacity 0.3s ease 0.15s" 
+              transition: isHovered
+                ? "opacity 0.3s ease 0.15s"
                 : "opacity 0.2s ease 0s",
               whiteSpace: "nowrap"
             }}
@@ -103,11 +102,11 @@ export default function Navbar() {
           </div>
 
           {/* Hamburger (Collapsed state) */}
-          <div 
+          <div
             className="shrink-0 flex items-center justify-center"
-            style={{ 
+            style={{
               opacity: isHovered ? 0 : 1,
-              pointerEvents: isHovered ? "none" : "auto", 
+              pointerEvents: isHovered ? "none" : "auto",
               transition: "opacity 0.2s ease",
             }}
           >

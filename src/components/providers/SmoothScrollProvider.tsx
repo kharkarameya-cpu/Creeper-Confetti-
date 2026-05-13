@@ -19,11 +19,20 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Initialize Lenis
+    // ScrollTrigger performance config
+    ScrollTrigger.config({
+      limitCallbacks: true,
+      syncInterval: 0,
+      ignoreMobileResize: true,
+    });
+
+    // Initialize Lenis with optimised settings
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.8,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      touchMultiplier: 1.0,
+      wheelMultiplier: 0.8,
     });
 
     lenisRef.current = lenis;
@@ -31,17 +40,18 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
     // Sync Lenis scroll with GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
-    // Add Lenis raf to GSAP ticker
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
+    // Use native RAF for Lenis instead of GSAP ticker to avoid timing desync
+    const raf = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
 
     // Disable GSAP lag smoothing for better Lenis integration
     gsap.ticker.lagSmoothing(0);
 
     return () => {
       lenis.destroy();
-      gsap.ticker.remove(lenis.raf as unknown as gsap.TickerCallback);
     };
   }, []);
 

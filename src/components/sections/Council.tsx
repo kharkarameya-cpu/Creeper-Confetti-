@@ -21,6 +21,7 @@ function MemberCard({ member, photoSeed }: { member: CouncilMember; photoSeed: s
             src={councilAvatarUrl(photoSeed)}
             alt={`${member.name} — ${member.role}`}
             fill
+            loading="lazy"
             className="object-cover"
             sizes="128px"
           />

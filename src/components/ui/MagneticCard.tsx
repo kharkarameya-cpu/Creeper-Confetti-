@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, ReactNode, useCallback } from "react";
+import { useRef, ReactNode, useCallback, useEffect } from "react";
 import gsap from "gsap";
 
 interface MagneticCardProps {
@@ -11,40 +11,47 @@ interface MagneticCardProps {
 
 /**
  * Card wrapper with magnetic hover effect.
- * Subtly follows cursor movement within the card bounds using GSAP quickTo.
+ * Uses GSAP quickTo for high-perf cursor-following instead of
+ * creating a new tween on every mousemove event.
  */
 export default function MagneticCard({ children, className = "", strength = 0.3 }: MagneticCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const quickX = useRef<gsap.QuickToFunc | null>(null);
+  const quickY = useRef<gsap.QuickToFunc | null>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    // quickTo creates a single reusable tween — orders of magnitude
+    // cheaper than gsap.to() on every mousemove
+    quickX.current = gsap.quickTo(card, "x", { duration: 0.4, ease: "power2.out" });
+    quickY.current = gsap.quickTo(card, "y", { duration: 0.4, ease: "power2.out" });
+
+    return () => {
+      gsap.set(card, { x: 0, y: 0 });
+    };
+  }, []);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const card = cardRef.current;
-      if (!card) return;
+      if (!card || !quickX.current || !quickY.current) return;
 
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
+      const x = (e.clientX - rect.left - rect.width / 2) * strength;
+      const y = (e.clientY - rect.top - rect.height / 2) * strength;
 
-      gsap.to(card, {
-        x: x * strength,
-        y: y * strength,
-        duration: 0.4,
-        ease: "power2.out",
-      });
+      quickX.current(x);
+      quickY.current(y);
     },
     [strength]
   );
 
   const handleMouseLeave = useCallback(() => {
-    const card = cardRef.current;
-    if (!card) return;
-
-    gsap.to(card, {
-      x: 0,
-      y: 0,
-      duration: 0.6,
-      ease: "elastic.out(1, 0.4)",
-    });
+    if (!quickX.current || !quickY.current) return;
+    quickX.current(0);
+    quickY.current(0);
   }, []);
 
   return (
@@ -53,7 +60,6 @@ export default function MagneticCard({ children, className = "", strength = 0.3 
       className={className}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ willChange: "transform" }}
     >
       {children}
     </div>
