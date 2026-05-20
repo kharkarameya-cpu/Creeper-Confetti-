@@ -448,3 +448,21 @@
     font-size: 24px;
   }
 }
+
+/* Hero Button Custom Hovers */
+.theme-4-root .explore-btn {
+  transition: all 0.2s ease;
+}
+.theme-4-root .explore-btn:hover {
+  background-color: #8b5cf6 !important;
+  color: #ffffff !important;
+}
+
+.theme-4-root .meet-btn {
+  transition: all 0.2s ease;
+}
+.theme-4-root .meet-btn:hover {
+  background-color: #00f5ff !important;
+  color: #13102a !important;
+}
+

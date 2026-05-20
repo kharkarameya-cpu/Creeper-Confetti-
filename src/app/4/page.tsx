@@ -206,42 +206,49 @@ export default function Theme4Page() {
               width: "100%",
             }}
           >
-            <h1 className="font-display-lg" style={{ textTransform: "uppercase", lineHeight: 1.1 }}>
-              <span style={{ display: "block", color: "var(--t4-on-surface)" }}>Students&apos; Council</span>
-              <span className="glow-text-secondary" style={{ display: "block", color: "var(--t4-secondary-container)" }}>2025-2026</span>
+            <h1 className="font-display-lg" style={{ textTransform: "uppercase", lineHeight: "1.0", fontWeight: 900 }}>
+              <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 16 }}>STUDENTS&apos;</span>
+              <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 32 }}>COUNCIL</span>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24 }}>
+                <span className="text-white" style={{ textShadow: "0 0 8px rgba(255,255,255,0.5)", fontSize: "inherit", fontWeight: "inherit" }}>2026</span>
+                <div style={{ height: 8, width: 64, backgroundColor: "#ff2d9b", boxShadow: "0 0 15px #ff2d9b" }} />
+                <span className="glow-text-secondary" style={{ color: "#00f5ff", textShadow: "0 0 15px rgba(0,245,255,0.8)", fontSize: "inherit", fontWeight: "inherit" }}>27</span>
+              </div>
             </h1>
-            <p className="font-body-lg" style={{ color: "var(--t4-on-surface-variant)", maxWidth: 560 }}>
+            <p className="font-label-mono" style={{ color: "var(--t4-on-surface-variant)", maxWidth: 560, fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.15em", lineHeight: "1.6" }}>
               Together we innovate, inspire and make an impact.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 24, marginTop: 16 }}>
               <button
-                className="font-label-mono glow-text-primary"
+                className="font-label-mono explore-btn"
                 style={{
                   textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  border: "2px solid var(--t4-primary-container)",
-                  background: "rgba(191, 0, 255, 0.2)",
-                  padding: "16px 32px",
-                  color: "var(--t4-primary)",
+                  letterSpacing: "0.2em",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  border: "2px solid #8b5cf6",
+                  background: "transparent",
+                  padding: "8px 24px",
+                  color: "#8b5cf6",
                   cursor: "pointer",
-                  boxShadow: "4px 4px 0px 0px #bf00ff",
-                  transition: "all 0.2s ease",
+                  boxShadow: "0 0 10px rgba(139,92,246,0.5)",
                 }}
               >
                 EXPLORE EVENTS
               </button>
               <button
-                className="font-label-mono glow-text-secondary"
+                className="font-label-mono meet-btn"
                 style={{
                   textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  border: "2px solid var(--t4-secondary-container)",
+                  letterSpacing: "0.2em",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  border: "2px solid #00f5ff",
                   background: "transparent",
-                  padding: "16px 32px",
-                  color: "var(--t4-secondary-container)",
+                  padding: "8px 24px",
+                  color: "#00f5ff",
                   cursor: "pointer",
-                  boxShadow: "4px 4px 0px 0px #00f1fd",
-                  transition: "all 0.2s ease",
+                  boxShadow: "0 0 10px rgba(0,245,255,0.5)",
                 }}
               >
                 MEET THE COUNCIL
