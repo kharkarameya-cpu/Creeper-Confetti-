@@ -76,9 +76,6 @@ export default function Hero({ theme }: HeroProps) {
       const h = Math.max(1, Math.floor(rect.height * GRAIN_SCALE));
       canvas.width = w;
       canvas.height = h;
-      // CSS stretches the tiny canvas to fill the section
-      canvas.style.width = `${Math.floor(rect.width)}px`;
-      canvas.style.height = `${Math.floor(rect.height)}px`;
     };
 
     const tick = () => {
