@@ -175,13 +175,23 @@ export default function Theme4Page() {
           }}
         >
           {/* Background */}
+          {/* Background Video with Image Fallback */}
           <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-            <img
-              alt="Pixelated space arcade background"
-              className="pixelated"
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
               style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.5 }}
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoIRBHONJ7V5FevcJoosYGgBibu05Xc0_bQb8wy_aBx2ku5HlLvukNM1DlKQLUb7bsvvNZ9kxm7O6Rj8oZBByc7Bi-ej3tusNxQO3nAjyyYYpmVhsio5foif4PUB1oGaV5-a97isYM4RccpUwtCutzDai9hOgiqifpxfMB0u2-tN3Yz0X1qNtXEuTK5vFxbdVckep8qaKEc2X3wqpyJAKEChdT-cvHHsquY3uKTawgPndqKLOyoz9JHhCt4d7swLzZAG15XWEG_DtT"
-            />
+            >
+              <source src="/hero-bg.mp4" type="video/mp4" />
+              <img
+                alt="Pixelated space arcade background fallback"
+                className="pixelated"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoIRBHONJ7V5FevcJoosYGgBibu05Xc0_bQb8wy_aBx2ku5HlLvukNM1DlKQLUb7bsvvNZ9kxm7O6Rj8oZBByc7Bi-ej3tusNxQO3nAjyyYYpmVhsio5foif4PUB1oGaV5-a97isYM4RccpUwtCutzDai9hOgiqifpxfMB0u2-tN3Yz0X1qNtXEuTK5vFxbdVckep8qaKEc2X3wqpyJAKEChdT-cvHHsquY3uKTawgPndqKLOyoz9JHhCt4d7swLzZAG15XWEG_DtT"
+              />
+            </video>
             <div
               style={{
                 position: "absolute",
@@ -210,8 +220,8 @@ export default function Theme4Page() {
               <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 16 }}>STUDENTS&apos;</span>
               <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 32 }}>COUNCIL</span>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24 }}>
-                <span className="text-white" style={{ textShadow: "0 0 8px rgba(255,255,255,0.5)", fontSize: "inherit", fontWeight: "inherit" }}>2026</span>
-                <div style={{ height: 8, width: 64, backgroundColor: "#ff2d9b", boxShadow: "0 0 15px #ff2d9b" }} />
+                <span className="glow-text-secondary" style={{ color: "#00f5ff", textShadow: "0 0 15px rgba(0,245,255,0.8)", fontSize: "inherit", fontWeight: "inherit" }}>2026</span>
+                <div style={{ height: 8, width: 32, backgroundColor: "#ff2d9b", boxShadow: "0 0 15px #ff2d9b" }} />
                 <span className="glow-text-secondary" style={{ color: "#00f5ff", textShadow: "0 0 15px rgba(0,245,255,0.8)", fontSize: "inherit", fontWeight: "inherit" }}>27</span>
               </div>
             </h1>
