@@ -239,7 +239,7 @@ export default function Theme4Page() {
             <p className="hero-subtitle" style={{ color: "var(--t4-on-surface-variant)" }}>
               Empowering Student Voice - Building Tomorrow&apos;s Leaders
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-start", gap: 20, marginTop: -8, paddingLeft: "clamp(0px, 10vw, 118px)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-start", gap: 20, marginTop: -8, paddingLeft: "clamp(0px, 4vw, 56px)" }}>
               <button
                 className="font-label-mono explore-btn"
                 style={{

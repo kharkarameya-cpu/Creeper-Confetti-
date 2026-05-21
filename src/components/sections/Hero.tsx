@@ -242,7 +242,7 @@ export default function Hero({ theme }: HeroProps) {
                 {splitTextIntoWords(line).map((word, wordIndex) => (
                   <span key={wordIndex} className="split-word">
                     <span
-                      className="split-word-inner text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tight leading-[1.1]"
+                      className="split-word-inner text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight leading-[1.1]"
                       style={{
                         color: "var(--text)",
                         fontFamily: "var(--font-display)",
