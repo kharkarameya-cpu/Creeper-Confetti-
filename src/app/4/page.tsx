@@ -1,7 +1,7 @@
 "use client";
 
 import "./theme4.css";
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ─────────────────────────────────────────────
    EVENT DATA
@@ -62,6 +62,17 @@ const events = [
    ───────────────────────────────────────────── */
 export default function Theme4Page() {
   const eventsRef = useRef<HTMLDivElement>(null);
+  const [isNavHidden, setIsNavHidden] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsNavHidden(window.scrollY > 80);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   /* IntersectionObserver for event card scroll-reveal */
   useEffect(() => {
@@ -132,11 +143,11 @@ export default function Theme4Page() {
   }, []);
 
   return (
-    <div className="theme-4-root crt-flicker" style={{ minHeight: "100vh", overflowX: "hidden", position: "relative" }}>
+    <div className="theme-4-root" style={{ minHeight: "100vh", overflowX: "hidden", position: "relative" }}>
       <div className="scanlines" />
 
       {/* ────── DYNAMIC ISLAND NAVBAR ────── */}
-      <nav className="dynamic-island" role="navigation" aria-label="Main navigation">
+      <nav className={`dynamic-island ${isNavHidden ? "nav-hidden" : ""}`} role="navigation" aria-label="Main navigation">
         <div className="island-logo-area">
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span className="island-logo-text">STUCO</span>
@@ -169,8 +180,8 @@ export default function Theme4Page() {
             minHeight: "100vh",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            padding: "0 24px 120px",
+            justifyContent: "flex-start",
+            padding: "0 clamp(24px, 12vw, 190px) 120px",
             borderBottom: "4px solid var(--t4-primary-container)",
           }}
         >
@@ -208,37 +219,37 @@ export default function Theme4Page() {
               zIndex: 10,
               display: "flex",
               flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              gap: 32,
-              maxWidth: 900,
-              margin: "0 auto",
+              alignItems: "flex-start",
+              textAlign: "left",
+              gap: 18,
+              maxWidth: 760,
+              margin: "0",
               width: "100%",
             }}
           >
-            <h1 className="font-display-lg" style={{ textTransform: "uppercase", lineHeight: "1.0", fontWeight: 900 }}>
-              <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 16 }}>STUDENTS&apos;</span>
-              <span style={{ display: "block", color: "#ffffff", textShadow: "0 0 10px rgba(255,255,255,0.7)", letterSpacing: "-0.05em", marginBottom: 32 }}>COUNCIL</span>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24 }}>
-                <span className="glow-text-secondary" style={{ color: "#00f5ff", textShadow: "0 0 15px rgba(0,245,255,0.8)", fontSize: "inherit", fontWeight: "inherit" }}>2026</span>
-                <div style={{ height: 8, width: 32, backgroundColor: "#ff2d9b", boxShadow: "0 0 15px #ff2d9b" }} />
-                <span className="glow-text-secondary" style={{ color: "#00f5ff", textShadow: "0 0 15px rgba(0,245,255,0.8)", fontSize: "inherit", fontWeight: "inherit" }}>27</span>
+            <h1 className="font-display-lg hero-title" style={{ textTransform: "uppercase" }}>
+              <span className="hero-title-line hero-title-white">STUDENTS&apos;</span>
+              <span className="hero-title-line hero-title-cyan">COUNCIL</span>
+              <div className="hero-year-row">
+                <span className="hero-title-white">2026</span>
+                <div className="hero-year-dash" />
+                <span className="hero-title-white">27</span>
               </div>
             </h1>
-            <p className="font-label-mono" style={{ color: "var(--t4-on-surface-variant)", maxWidth: 560, fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.15em", lineHeight: "1.6" }}>
-              Together we innovate, inspire and make an impact.
+            <p className="hero-subtitle" style={{ color: "var(--t4-on-surface-variant)" }}>
+              Empowering Student Voice - Building Tomorrow&apos;s Leaders
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 24, marginTop: 16 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-start", gap: 20, marginTop: -8, paddingLeft: "clamp(0px, 10vw, 118px)" }}>
               <button
                 className="font-label-mono explore-btn"
                 style={{
                   textTransform: "uppercase",
-                  letterSpacing: "0.2em",
-                  fontSize: "12px",
+                  letterSpacing: "0.12em",
+                  fontSize: "10px",
                   fontWeight: 500,
                   border: "2px solid #8b5cf6",
                   background: "transparent",
-                  padding: "8px 24px",
+                  padding: "4px 8px",
                   color: "#8b5cf6",
                   cursor: "pointer",
                   boxShadow: "0 0 10px rgba(139,92,246,0.5)",
@@ -250,12 +261,12 @@ export default function Theme4Page() {
                 className="font-label-mono meet-btn"
                 style={{
                   textTransform: "uppercase",
-                  letterSpacing: "0.2em",
-                  fontSize: "12px",
+                  letterSpacing: "0.12em",
+                  fontSize: "10px",
                   fontWeight: 500,
                   border: "2px solid #00f5ff",
                   background: "transparent",
-                  padding: "8px 24px",
+                  padding: "4px 8px",
                   color: "#00f5ff",
                   cursor: "pointer",
                   boxShadow: "0 0 10px rgba(0,245,255,0.5)",
